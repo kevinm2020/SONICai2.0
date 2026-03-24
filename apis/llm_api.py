@@ -1,31 +1,27 @@
+from openai import OpenAI
 import os
-import openai
-from utils.helpers import debug_log
 
-# Load OpenAI key from environment variable
-openai.api_key = os.getenv("OPENAI_API_KEY")
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-def analyze_with_llm(formatted_data):
-    """
-    Send the combined song data to OpenAI GPT for analysis.
-    Returns the text output.
-    """
-    if not openai.api_key:
-        debug_log("LLM", "API key not set. Running in mock mode.")
-        return "--- Sonic AI Analysis (Mock Mode) ---\nSonic Profile: Mock output"
-
+def analyze_with_llm(prompt: str) -> str:
     try:
-        response = openai.ChatCompletion.create(
+        response = client.chat.completions.create(
             model="gpt-4o-mini",
             messages=[
-                {"role": "system", "content": "You are a music analyst."},
-                {"role": "user", "content": formatted_data}
+                {
+                    "role": "system",
+                    "content": "You are a music intelligence engine. Analyze songs based on metadata, chords, and structure."
+                },
+                {
+                    "role": "user",
+                    "content": prompt
+                }
             ],
-            temperature=0.7,
-            max_tokens=500
+            temperature=0.7
         )
-        result = response['choices'][0]['message']['content']
-        return result
+
+        return response.choices[0].message.content
+
     except Exception as e:
-        debug_log("LLM", f"OpenAI request failed: {e}")
-        return "--- Sonic AI Analysis (Mock Mode) ---\nSonic Profile: Mock output"
+        print("OpenAI request failed:", e)
+        return "--- Sonic AI Analysis (Fallback) ---\nLLM failed"

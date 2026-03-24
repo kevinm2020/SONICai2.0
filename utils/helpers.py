@@ -7,15 +7,25 @@ def safe_get(d, key, default=None):
 def format_for_llm(data: dict) -> str:
     features = data.get("features", {})
     metadata = data.get("metadata", {})
+    spotify = features.get("spotify", {})  
     chords = data.get("chords", {}).get("chords", [])
+
+    album = spotify.get("album") or metadata.get("album")  
+
+    duration_ms = spotify.get("duration_ms")
+    duration_sec = round(duration_ms / 1000, 1) if duration_ms else "Unknown"
 
     return f"""
     Song: {metadata.get('title', 'Unknown')}
     Artist: {metadata.get('artist', 'Unknown')}
+    Album: {album or 'Unknown'}
 
     Tempo: {features.get('tempo', 'Unknown')} BPM
     Energy: {features.get('energy', 'Unknown')}
     Danceability: {features.get('danceability', 'Unknown')}
+
+    Duration: {duration_sec} seconds
+    Explicit: {"Yes" if spotify.get("explicit") else "No"}
 
     Chords: {', '.join(chords) if chords else 'Unknown'}
     """
